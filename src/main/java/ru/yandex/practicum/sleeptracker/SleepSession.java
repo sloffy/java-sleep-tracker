@@ -21,6 +21,8 @@ public class SleepSession {
         return Duration.between(sleepSessionStart, sleepSessionEnd).toMinutes();
     }
 
+    public LocalDateTime getSleepSessionStart() { return sleepSessionStart; }
+    public LocalDateTime getSleepSessionEnd() { return sleepSessionEnd; }
     public SleepSessionState getState() { return state; }
 
     @Override
