@@ -7,8 +7,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 public class SleepAnalytics {
-    public static final List<NamedFunction<List<SleepSession>, Long>> FUNCTIONS = List.of(
-            new NamedFunction<>("Количество сесссий", list -> (long) list.size()),
+    public static final List<NamedFunction<List<SleepSession>, ?>> FUNCTIONS = List.of(
+            new NamedFunction<>("Количество сесссий", list -> list.size()),
 
             new NamedFunction<>("Минимальная длительность сессии (мин)", list -> list.stream()
                     .mapToLong(SleepSession::getSleepSessionDurationMinutes)
@@ -22,10 +22,10 @@ public class SleepAnalytics {
                     .orElse(0L)
             ),
 
-            new NamedFunction<>("Средняя длительность сессии (мин)", list -> (long) list.stream()
+            new NamedFunction<>("Средняя длительность сессии (мин)", list -> list.stream()
                     .mapToLong(SleepSession::getSleepSessionDurationMinutes)
                     .average()
-                    .orElse(0)
+                    .orElse(0.0)
             ),
 
             new NamedFunction<>("Количество сессий с плохим качеством сна", list -> list.stream()
@@ -64,6 +64,33 @@ public class SleepAnalytics {
                         .count();
 
                 return totalNights - nightsWithSleep;
+            }),
+
+            new NamedFunction<>("Хронотип пользователя", list -> {
+
+                long owl = list.stream()
+                        .filter(s -> {
+                            LocalTime start = s.getSleepSessionStart().toLocalTime();
+                            LocalTime end = s.getSleepSessionEnd().toLocalTime();
+                            return start.isAfter(LocalTime.of(23, 0)) &&
+                                    end.isAfter(LocalTime.of(9, 0));
+                        })
+                        .count();
+
+                long lark = list.stream()
+                        .filter(s -> {
+                            LocalTime start = s.getSleepSessionStart().toLocalTime();
+                            LocalTime end = s.getSleepSessionEnd().toLocalTime();
+                            return start.isBefore(LocalTime.of(22, 0)) &&
+                                    end.isBefore(LocalTime.of(7, 0));
+                        })
+                        .count();
+
+                long pigeon = list.size() - owl - lark;
+
+                if (owl > lark && owl > pigeon) return Chronotype.OWL;
+                if (lark > owl && lark > pigeon) return Chronotype.LARK;
+                return Chronotype.PIGEON;
             })
     );
 }
