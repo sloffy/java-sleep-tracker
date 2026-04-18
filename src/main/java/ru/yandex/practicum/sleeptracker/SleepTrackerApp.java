@@ -20,6 +20,8 @@ public class SleepTrackerApp {
 
         } catch (IOException exception) {
             System.out.println(exception.getMessage());
+        } catch (RuntimeException exception) {
+            System.out.println("Ошибка обработки данных: " + exception.getMessage());
         }
     }
 }
